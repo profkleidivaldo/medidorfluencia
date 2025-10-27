@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Medidor fluência 2.0</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Medidor de Fluência Leitora</title>
+  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 10px;
+      max-width: 600px;
+      margin: auto;
+    }
+
+    h2 {
+      text-align: center;
+    }
+
+    .word-display {
+      font-size: 2rem;
+      text-align: center;
+      margin: 20px 0;
+    }
+
+    .buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 15px;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .leu { background-color: #4CAF50; color: white; }
+    .dificuldade { background-color: #FFC107; color: black; }
+    .nao-leu { background-color: #F44336; color: white; }
+
+    .hidden { display: none; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 30px;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    th {
+      background-color: #f2f2f2;
+    }
+
+    input, select {
+      padding: 10px;
+      margin-bottom: 10px;
+      width: 100%;
+      font-size: 1rem;
+    }
+
+    @media (min-width: 600px) {
+      .buttons {
+        flex-direction: row;
+        justify-content: space-around;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Medidor de Fluência Leitora</h2>
+
+  <input type="text" id="studentName" placeholder="Digite o nome do aluno" />
+  <select id="studentGrade">
+    <option value="">Selecione o ano</option>
+    <option value="1º Ano">1º Ano</option>
+    <option value="2º Ano">2º Ano</option>
+    <option value="3º Ano">3º Ano</option>
+    <option value="4º Ano">4º Ano</option>
+    <option value="5º Ano">5º Ano</option>
+  </select>
+  <button onclick="startTest()">Iniciar Avaliação</button>
+
+  <div id="testArea" class="hidden">
+    <div class="word-display" id="wordDisplay"></div>
+    <div class="buttons">
+      <button class="leu" onclick="record('Leu')">Leu</button>
+      <button class="dificuldade" onclick="record('Leu com dificuldade')">Leu com dificuldade</button>
+      <button class="nao-leu" onclick="record('Não leu')">Não leu</button>
+    </div>
+    <div id="timerDisplay">Tempo: 0s</div>
+  </div>
+
+  <table id="resultsTable" class="hidden">
+    <thead>
+      <tr>
+        <th>Aluno</th>
+        <th>Ano</th>
+        <th>Palavras lidas</th>
+        <th>Tempo (s)</th>
+        <th>Palavras/minuto</th>
+        <th>Classificação</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <button onclick="downloadExcel()" class="hidden" id="downloadBtn">📥 Baixar resultados</button>
+
+  <script>
+    const wordLists = {
+      "1º Ano": [
+        ["mãe", "pai", "vó", "pé", "sol", "luz", "bem", "foca", "pato", "gato", "cão", "tia", "viva", "nuvem", "lata", "pipa", "lua", "boca", "mesa", "pão"],
+        ["uva", "bola", "lobo", "vaca", "pote", "cama", "vila", "vida", "galo", "rato", "pato", "pata", "rosa", "milho", "pé", "sol", "luz", "bem", "dado", "vela"],
+        ["luz", "vó", "panela", "banho", "calça", "carro", "moto", "boneca", "fada", "gelo", "nave", "chuva", "vento", "pente", "linha", "fita", "cinto", "saco", "leão", "ninho"]
+      ],
+      "2º Ano": [
+        ["livro", "janela", "escola", "amigo", "parque", "caderno", "sapato", "cavalo", "peixe", "navio", "doce", "bebê", "farol", "sino", "tempo", "barco", "pipoca", "piscina", "banco", "copo"],
+        ["maçã", "festa", "brinquedo", "cadeira", "quadro", "fogão", "telhado", "bicho", "coelho", "dedo", "fogo", "ponto", "chuva", "terno", "terno", "bico", "mala", "boné", "cesta", "chave"],
+        ["mundo", "irmão", "tigre", "fivela", "capela", "bruxa", "feitiço", "zebra", "cofre", "sombra", "meia", "selo", "troco", "joia", "coroa", "capuz", "pirata", "índio", "samba", "balão"]
+      ],
+      "3º Ano": [
+        ["televisão", "computador", "montanha", "planeta", "história", "geografia", "aventura", "mochila", "relógio", "gramática", "matemática", "ciência", "armário", "brasileiro", "viagem", "soldado", "cachorro", "fazenda", "trabalho", "folha"],
+        ["abacaxi", "cinema", "pessoa", "praia", "parente", "cobertor", "brinquedo", "alegria", "magia", "mistério", "floresta", "fronha", "formiga", "carroça", "bicicleta", "livraria", "música", "surpresa", "pirâmide", "estrada"],
+        ["brasil", "azulejo", "engraçado", "elefante", "tatuagem", "berimbau", "espião", "explorar", "inteligente", "comédia", "esporte", "roda-gigante", "passatempo", "pipoca", "divertido", "desenho", "historiador", "caderno", "professor", "colégio"]
+      ],
+      "4º Ano": [
+        ["cientista", "universo", "escalada", "cooperativo", "habilidade", "curiosidade", "sustentável", "estratégia", "historiador", "natureza", "divertimento", "responsável", "direitos", "liberdade", "reflexão", "cidadania", "compaixão", "reflexivo", "identidade", "empreendedor"],
+        ["voluntário", "matemático", "respeito", "harmonia", "floresta", "maravilha", "lazer", "descoberta", "solidariedade", "histórico", "realidade", "alegremente", "educação", "expressivo", "criatividade", "transformar", "ecológico", "universidade", "dedicação", "linguagem"],
+        ["confiança", "conhecimento", "relacionamento", "protagonismo", "empreendimento", "participação", "coletividade", "multicultural", "ética", "democracia", "vivência", "interação", "desenvolver", "reconhecimento", "popularidade", "motivação", "organização", "tradição", "autonomia", "direcionamento"]
+      ],
+      "5º Ano": [
+        ["transparência", "colaboração", "protagonismo", "resiliência", "desenvolvimento", "iniciativa", "empatia", "transformação", "capacidade", "identificação", "aprendizado", "sustentabilidade", "cidadania", "valorização", "realização", "responsabilidade", "acolhimento", "projeto", "planejamento", "objetivo"],
+        ["compromisso", "construção", "representação", "contextualização", "elaboração", "criatividade", "habilidades", "interdisciplinar", "argumentação", "conhecimento", "flexibilidade", "mediação", "expressividade", "comunicação", "organização", "implementação", "potencial", "processo", "cooperação", "inclusão"],
+        ["liderança", "relacionamento", "intencionalidade", "vivência", "articulação", "encantamento", "manifestação", "experiência", "acolhedor", "pluralidade", "aprendizagens", "expressão", "elucidação", "clareza", "contexto", "acolhimento", "coletividade", "proposição", "diversidade", "participação"]
+      ]
+    };
+
+    let currentList = [];
+    let usedIndexes = {};
+    let wordIndex = 0;
+    let startTime;
+    let readCount = 0;
+    let studentResults = [];
+
+    function startTest() {
+      const name = document.getElementById('studentName').value.trim();
+      const grade = document.getElementById('studentGrade').value;
+
+      if (!name || !grade) return alert("Preencha o nome e o ano!");
+
+      if (!usedIndexes[grade]) usedIndexes[grade] = [];
+      if (usedIndexes[grade].length === wordLists[grade].length) {
+        alert("Todas as listas desse ano já foram usadas!");
+        return;
+      }
+
+      let listIndex;
+      do {
+        listIndex = Math.floor(Math.random() * wordLists[grade].length);
+      } while (usedIndexes[grade].includes(listIndex));
+      usedIndexes[grade].push(listIndex);
+
+      currentList = wordLists[grade][listIndex];
+      wordIndex = 0;
+      readCount = 0;
+      startTime = Date.now();
+
+      document.getElementById("testArea").classList.remove("hidden");
+      document.getElementById("resultsTable").classList.add("hidden");
+      document.getElementById("downloadBtn").classList.add("hidden");
+      showWord();
+      updateTimer();
+    }
+
+    function showWord() {
+      document.getElementById('wordDisplay').textContent = currentList[wordIndex];
+    }
+
+    function record(response) {
+      if (response === "Leu") readCount++;
+
+      wordIndex++;
+      if (wordIndex < currentList.length) {
+        showWord();
+      } else {
+        finishTest();
+      }
+    }
+
+    function updateTimer() {
+      const elapsed = Math.floor((Date.now() - startTime) / 1000);
+      document.getElementById("timerDisplay").textContent = `Tempo: ${elapsed}s`;
+      if (wordIndex < currentList.length) {
+        setTimeout(updateTimer, 1000);
+      }
+    }
+
+    function finishTest() {
+      const name = document.getElementById('studentName').value.trim();
+      const grade = document.getElementById('studentGrade').value;
+      const elapsed = Math.floor((Date.now() - startTime) / 1000);
+      const wpm = Math.round((readCount / elapsed) * 60);
+      let nivel = "Iniciante";
+      if (wpm >= 20) nivel = "Fluente";
+      else if (wpm >= 10) nivel = "Intermediário";
+
+      const newRow = {
+        "Aluno": name,
+        "Ano": grade,
+        "Palavras lidas": readCount,
+        "Tempo (s)": elapsed,
+        "Palavras/minuto": wpm,
+        "Classificação": nivel
+      };
+      studentResults.push(newRow);
+      updateTable();
+
+      document.getElementById("testArea").classList.add("hidden");
+      document.getElementById("resultsTable").classList.remove("hidden");
+      document.getElementById("downloadBtn").classList.remove("hidden");
+      document.getElementById("studentName").value = "";
+      document.getElementById("studentGrade").value = "";
+    }
+
+    function updateTable() {
+      const tbody = document.querySelector("#resultsTable tbody");
+      tbody.innerHTML = "";
+      studentResults.forEach(result => {
+        const row = `<tr>
+          <td>${result.Aluno}</td>
+          <td>${result.Ano}</td>
+          <td>${result["Palavras lidas"]}</td>
+          <td>${result["Tempo (s)"]}</td>
+          <td>${result["Palavras/minuto"]}</td>
+          <td>${result["Classificação"]}</td>
+        </tr>`;
+        tbody.innerHTML += row;
+      });
+    }
+
+    function downloadExcel() {
+      const ws = XLSX.utils.json_to_sheet(studentResults);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Resultados");
+      XLSX.writeFile(wb, "resultados_fluencia.xlsx");
+    }
+  </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
