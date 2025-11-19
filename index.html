@@ -1,21 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
-
-  <head>
-    <meta charset="UTF-8">
-    <title>Medidor fluência 2.0</title>
-    
-
-  </head>
-    
-  <body>
-  <!DOCTYPE html>
 <html lang="pt-br">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Medidor de Fluência Leitora</title>
   <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -23,24 +13,18 @@
       max-width: 600px;
       margin: auto;
     }
-
-    h2 {
-      text-align: center;
-    }
-
+    h2 { text-align: center; }
     .word-display {
       font-size: 2rem;
       text-align: center;
       margin: 20px 0;
     }
-
     .buttons {
       display: flex;
       flex-direction: column;
       gap: 10px;
       margin-bottom: 20px;
     }
-
     button {
       padding: 15px;
       font-size: 1.2rem;
@@ -48,11 +32,9 @@
       border-radius: 5px;
       cursor: pointer;
     }
-
     .leu { background-color: #4CAF50; color: white; }
     .dificuldade { background-color: #FFC107; color: black; }
     .nao-leu { background-color: #F44336; color: white; }
-
     .hidden { display: none; }
 
     table {
@@ -60,17 +42,13 @@
       border-collapse: collapse;
       margin-top: 30px;
     }
-
     th, td {
       border: 1px solid #ddd;
       padding: 8px;
       font-size: 0.9rem;
       text-align: center;
     }
-
-    th {
-      background-color: #f2f2f2;
-    }
+    th { background-color: #f2f2f2; }
 
     input, select {
       padding: 10px;
@@ -100,15 +78,18 @@
     <option value="4º Ano">4º Ano</option>
     <option value="5º Ano">5º Ano</option>
   </select>
+
   <button onclick="startTest()">Iniciar Avaliação</button>
 
   <div id="testArea" class="hidden">
     <div class="word-display" id="wordDisplay"></div>
+
     <div class="buttons">
       <button class="leu" onclick="record('Leu')">Leu</button>
       <button class="dificuldade" onclick="record('Leu com dificuldade')">Leu com dificuldade</button>
       <button class="nao-leu" onclick="record('Não leu')">Não leu</button>
     </div>
+
     <div id="timerDisplay">Tempo: 0s</div>
   </div>
 
@@ -129,36 +110,81 @@
   <button onclick="downloadExcel()" class="hidden" id="downloadBtn">📥 Baixar resultados</button>
 
   <script>
+    /*
+      🔵 10 LISTAS COMPLETAS PARA CADA ANO
+      - Crescendo em complexidade
+      - 20 palavras por lista
+    */
+
     const wordLists = {
       "1º Ano": [
-        ["mãe", "pai", "vó", "pé", "sol", "luz", "bem", "foca", "pato", "gato", "cão", "tia", "viva", "nuvem", "lata", "pipa", "lua", "boca", "mesa", "pão"],
-        ["uva", "bola", "lobo", "vaca", "pote", "cama", "vila", "vida", "galo", "rato", "pato", "pata", "rosa", "milho", "pé", "sol", "luz", "bem", "dado", "vela"],
-        ["luz", "vó", "panela", "banho", "calça", "carro", "moto", "boneca", "fada", "gelo", "nave", "chuva", "vento", "pente", "linha", "fita", "cinto", "saco", "leão", "ninho"]
+        ["mãe","pai","vó","pé","sol","luz","bem","foca","pato","gato","cão","tia","viva","nuvem","lata","pipa","lua","boca","mesa","pão"],
+        ["uva","bola","lobo","vaca","pote","cama","vila","vida","galo","rato","pato","pata","rosa","milho","pé","sol","luz","dado","vela","pote"],
+        ["luz","vó","panela","banho","calça","carro","moto","boneca","fada","gelo","nave","chuva","vento","pente","linha","fita","cinto","saco","leão","ninho"],
+        ["mel","paz","dia","noite","riso","remo","mala","foca","seu","meu","lago","copo","muro","cubo","fada","rima","tela","fogo","dado","cama"],
+        ["dom","lei","rei","mão","rã","neta","selo","dado","faca","cabo","pena","pena","lona","bolo","poço","cena","fogo","cama","navio","tubo"],
+        ["amo","amo","riso","sino","sala","sofa","uva","pote","meia","foca","tatu","muro","nuvem","pipa","asa","lupa","galo","vela","mato","lobo"],
+        ["sola","pulo","teto","bolo","bala","pino","muro","lago","cama","reta","lata","fita","saco","boneco","vela","pente","mesa","copo","pato","fada"],
+        ["bolo","dado","lago","pena","touro","mula","lebre","foca","lobo","neta","foca","mala","bota","sala","rede","rio","muro","vela","ninho","meia"],
+        ["anel","dama","boca","foca","rima","pena","cola","pato","gato","vela","mala","jogo","noite","sol","pente","ninho","fita","galo","luz","vida"],
+        ["mala","copo","teto","sapo","galo","nave","bola","foca","dado","pote","rato","lobo","pena","rima","fita","muro","boca","asa","mesa","lua"]
       ],
+
       "2º Ano": [
-        ["livro", "janela", "escola", "amigo", "parque", "caderno", "sapato", "cavalo", "peixe", "navio", "doce", "bebê", "farol", "sino", "tempo", "barco", "pipoca", "piscina", "banco", "copo"],
-        ["maçã", "festa", "brinquedo", "cadeira", "quadro", "fogão", "telhado", "bicho", "coelho", "dedo", "fogo", "ponto", "chuva", "terno", "terno", "bico", "mala", "boné", "cesta", "chave"],
-        ["mundo", "irmão", "tigre", "fivela", "capela", "bruxa", "feitiço", "zebra", "cofre", "sombra", "meia", "selo", "troco", "joia", "coroa", "capuz", "pirata", "índio", "samba", "balão"]
+        ["livro","janela","escola","amigo","parque","caderno","sapato","cavalo","peixe","navio","doce","bebê","farol","sino","tempo","barco","pipoca","piscina","banco","copo"],
+        ["maçã","festa","brinquedo","cadeira","quadro","fogão","telhado","bicho","coelho","dedo","fogo","ponto","chuva","terno","bico","mala","boné","cesta","chave","forno"],
+        ["irmão","tigre","fivela","capela","bruxa","feitiço","zebra","cofre","sombra","meia","selo","troco","joia","coroa","capuz","pirata","índio","samba","balão","casaco"],
+        ["macaco","lixeira","gramado","telefone","folhagem","cimento","cuidado","formiga","abelha","cultura","caderno","colher","abacate","farelo","colina","vento","areia","pedra","tampa","trilho"],
+        ["latido","nuvens","silêncio","desenho","boneca","cortina","travessa","carrinho","postura","arejado","guardanapo","janota","cozinha","botina","relevo","garfo","prato","bolacha","tapete","trilho"],
+        ["colher","tesoura","escada","cupim","cachorro","pessoa","menina","menino","janela","azedo","amargo","macio","branco","escuro","pesado","leve","sério","cesto","sacola","barata"],
+        ["lobo","girafa","buzina","asfalto","gramado","sereno","concha","carteira","goleiro","cenoura","gelado","caldo","sopa","folha","galho","rocha","casinha","vidro","corte","som"],
+        ["cantil","panela","tampa","forno","espuma","garagem","carona","dedal","teclado","salgado","doente","jardim","casaco","tomate","cenoura","sacola","brinquedo","carimbo","trufa","nuvem"],
+        ["truque","prego","vassoura","caderno","torneira","quadrado","retângulo","círculo","bolinha","estrela","carrinho","tapete","almofada","coberta","janela","garrafa","medalha","anel","prego","barco"],
+        ["moeda","nota","troco","conta","gaiola","pedra","areia","remédio","beijo","carinho","ninho","bezerro","casulo","botão","linha","agulha","tapete","janela","porta","nuvem"]
       ],
+
       "3º Ano": [
-        ["televisão", "computador", "montanha", "planeta", "história", "geografia", "aventura", "mochila", "relógio", "gramática", "matemática", "ciência", "armário", "brasileiro", "viagem", "soldado", "cachorro", "fazenda", "trabalho", "folha"],
-        ["abacaxi", "cinema", "pessoa", "praia", "parente", "cobertor", "brinquedo", "alegria", "magia", "mistério", "floresta", "fronha", "formiga", "carroça", "bicicleta", "livraria", "música", "surpresa", "pirâmide", "estrada"],
-        ["brasil", "azulejo", "engraçado", "elefante", "tatuagem", "berimbau", "espião", "explorar", "inteligente", "comédia", "esporte", "roda-gigante", "passatempo", "pipoca", "divertido", "desenho", "historiador", "caderno", "professor", "colégio"]
+        ["televisão","computador","montanha","planeta","história","geografia","aventura","mochila","relógio","gramática","matemática","ciência","armário","brasileiro","viagem","soldado","cachorro","fazenda","trabalho","folha"],
+        ["abacaxi","cinema","pessoa","praia","parente","cobertor","brinquedo","alegria","magia","mistério","floresta","fronha","formiga","carroça","bicicleta","livraria","música","surpresa","pirâmide","estrada"],
+        ["engraçado","elefante","tatuagem","berimbau","espião","explorar","inteligente","comédia","esporte","roda-gigante","passatempo","historiador","caderno","professor","colégio","dicionário","biblioteca","guitarra","espantalho","marinheiro"],
+        ["montanhista","caminhada","travesseiro","desenrolar","mensageiro","coragem","caridade","teorema","brilhante","curiosidade","explosão","reflexão","gigante","formigueiro","galáxia","dormitório","aplicativo","fantástico","excursão","memória"],
+        ["teclado","harmonia","melodia","ritmo","alfabeto","sílabas","ortografia","leitor","escritor","parágrafo","capítulo","poema","verso","rima","estrofe","caderno","quebra-cabeça","ilustração","foguete","montagem"],
+        ["escrivaninha","janela","ruído","embalagem","corredor","banheiro","cozinha","refeitório","cantina","pintura","tinta","artista","criação","construção","experiência","ciência","fósforo","energia","pulsação","observação"],
+        ["medalhista","velocidade","corrida","ginástica","aquecimento","condicionamento","campeonato","trampolim","equipe","treinamento","maratona","equilíbrio","futebol","esporte","torcida","uniforme","competição","partida","vitória","derrota"],
+        ["fantasia","bruxaria","catapulta","escorpião","dinossauro","gigantesco","fragmento","artesanal","figueira","morango","marujo","redeiro","logotipo","satélite","vento","arco-íris","areeiro","peitoral","feitiçaria","experimento"],
+        ["hidrelétrico","terremoto","tsunami","vulcão","atmosfera","ecossistema","bioma","clorofila","oxigênio","correnteza","combustível","minerais","urbanização","população","latitude","paralelo","meridiano","continente","oceano","planície"],
+        ["astronauta","cabine","oxigênio","gravidade","traje","combustível","meteorito","galáxia","órbita","plataforma","simulador","observatório","lançamento","propulsão","cápsula","laboratório","antena","controle","navegação","comando"]
       ],
+
       "4º Ano": [
-        ["cientista", "universo", "escalada", "cooperativo", "habilidade", "curiosidade", "sustentável", "estratégia", "historiador", "natureza", "divertimento", "responsável", "direitos", "liberdade", "reflexão", "cidadania", "compaixão", "reflexivo", "identidade", "empreendedor"],
-        ["voluntário", "matemático", "respeito", "harmonia", "floresta", "maravilha", "lazer", "descoberta", "solidariedade", "histórico", "realidade", "alegremente", "educação", "expressivo", "criatividade", "transformar", "ecológico", "universidade", "dedicação", "linguagem"],
-        ["confiança", "conhecimento", "relacionamento", "protagonismo", "empreendimento", "participação", "coletividade", "multicultural", "ética", "democracia", "vivência", "interação", "desenvolver", "reconhecimento", "popularidade", "motivação", "organização", "tradição", "autonomia", "direcionamento"]
+        ["cientista","universo","escalada","cooperativo","habilidade","curiosidade","sustentável","estratégia","historiador","natureza","divertimento","responsável","direitos","liberdade","reflexão","cidadania","compaixão","identidade","empreendedor","planejamento"],
+        ["voluntário","matemático","respeito","harmonia","floresta","maravilha","lazer","descoberta","solidariedade","histórico","realidade","alegremente","educação","expressivo","criatividade","transformar","ecológico","universidade","dedicação","linguagem"],
+        ["confiança","conhecimento","relacionamento","protagonismo","empreendimento","participação","coletividade","multicultural","ética","democracia","vivência","interação","desenvolver","reconhecimento","popularidade","motivação","organização","tradição","autonomia","direcionamento"],
+        ["proporção","fórmula","equilíbrio","estrutura","processamento","paralelogramo","triângulo","polígono","divisibilidade","equação","potência","fração","decimal","reanálise","procedimento","experiência","relação","variável","registro","categorias"],
+        ["sustentabilidade","biodiversidade","ecossistema","território","hidrografia","cordilheira","climatologia","vegetação","relevo","solo","preservação","impacto","recursos","poluição","tratamento","energia","combustível","extração","industrialização","cartografia"],
+        ["argumentação","coerência","cohesão","parágrafo","narrativa","interpretação","persuasão","significado","consulta","veracidade","conjectura","fonte","registro","legenda","índice","sumário","citação","documento","contextualização","produção"],
+        ["algoritmo","sistema","armazenamento","programação","código","processador","interface","execução","robótica","hardware","software","função","variável","operação","computação","aplicativo","rede","internet","criptografia","programador"],
+        ["civilização","democrático","monarquia","governante","legislação","imposto","constituição","cultura","tradição","patrimônio","região","divisa","fronteira","cidade","estado","república","voto","eleição","gestão","política"],
+        ["terremoto","erosão","dilúvio","assoreamento","maremoto","tsunami","planície","planalto","montanhosa","temperatura","umidade","pressão","ventania","neblina","chuvisco","furacão","tornado","clima","estação","monitoramento"],
+        ["engenhoso","habilidoso","construção","projeto","arquitetura","estruturação","alicerce","fundação","medida","proporção","sustentação","materiais","maquinário","planejamento","execução","design","modelo","maquete","instrumento","engenharia"]
       ],
+
       "5º Ano": [
-        ["transparência", "colaboração", "protagonismo", "resiliência", "desenvolvimento", "iniciativa", "empatia", "transformação", "capacidade", "identificação", "aprendizado", "sustentabilidade", "cidadania", "valorização", "realização", "responsabilidade", "acolhimento", "projeto", "planejamento", "objetivo"],
-        ["compromisso", "construção", "representação", "contextualização", "elaboração", "criatividade", "habilidades", "interdisciplinar", "argumentação", "conhecimento", "flexibilidade", "mediação", "expressividade", "comunicação", "organização", "implementação", "potencial", "processo", "cooperação", "inclusão"],
-        ["liderança", "relacionamento", "intencionalidade", "vivência", "articulação", "encantamento", "manifestação", "experiência", "acolhedor", "pluralidade", "aprendizagens", "expressão", "elucidação", "clareza", "contexto", "acolhimento", "coletividade", "proposição", "diversidade", "participação"]
+        ["transparência","colaboração","protagonismo","resiliência","desenvolvimento","iniciativa","empatia","transformação","capacidade","identificação","aprendizado","sustentabilidade","cidadania","valorização","realização","responsabilidade","acolhimento","projeto","planejamento","objetivo"],
+        ["compromisso","construção","representação","contextualização","elaboração","criatividade","habilidades","interdisciplinar","argumentação","conhecimento","flexibilidade","mediação","expressividade","comunicação","organização","implementação","potencial","processo","cooperação","inclusão"],
+        ["liderança","relacionamento","intencionalidade","vivência","articulação","encantamento","manifestação","experiência","pluralidade","aprendizagens","expressão","clareza","contexto","coletividade","proposição","diversidade","participação","intervenção","planejamento","perspectiva"],
+        ["estatística","porcentagem","probabilidade","proporção","relação","gráfico","tabela","frequência","tendência","crescimento","estimativa","comparação","análise","interpretação","registro","amostragem","cálculo","distribuição","mensuração","levantamento"],
+        ["revolução","colonização","independência","democracia","posse","território","soberania","constituição","divisão","representante","legislativo","executivo","judiciário","civilização","comunidade","cartografia","expansão","economia","produção","agricultura"],
+        ["energia","combustível","eletricidade","radiação","corrente","transformação","partícula","pressão","temperatura","propriedade","molécula","átomo","bioma","ecossistema","organismo","biodiversidade","preservação","impacto","recursos","sustentação"],
+        ["argumento","tese","parágrafo","texto","conexão","coerência","cohesão","interpretação","perspectiva","inferência","relevância","descrição","narração","discurso","gênero","intertextualidade","ampliação","estilo","estrutura","análise"],
+        ["algoritmo","parâmetro","variável","processo","interface","rede","sistema","execução","cibernético","inteligência","autonomia","armazenamento","criptografia","organização","código","robótica","informação","programação","aplicativo","conexão"],
+        ["célula","tecido","órgão","organismo","digestão","respiração","circulação","nutrição","absorção","movimento","reprodução","cérebro","sistema","articulação","coordenação","oxigenação","crescimento","regulação","função","homeostase"],
+        ["hidrografia","vegetação","ressaca","erosão","impacto","correnteza","marítimo","costeiro","continental","hidrelétrico","subterrâneo","aquífero","climatologia","meteorologia","precipitação","ventos","latitude","longitude","região","mapeamento"]
       ]
     };
 
+    // Variáveis funcionais
     let currentList = [];
-    let usedIndexes = {};
     let wordIndex = 0;
     let startTime;
     let readCount = 0;
@@ -170,17 +196,8 @@
 
       if (!name || !grade) return alert("Preencha o nome e o ano!");
 
-      if (!usedIndexes[grade]) usedIndexes[grade] = [];
-      if (usedIndexes[grade].length === wordLists[grade].length) {
-        alert("Todas as listas desse ano já foram usadas!");
-        return;
-      }
-
-      let listIndex;
-      do {
-        listIndex = Math.floor(Math.random() * wordLists[grade].length);
-      } while (usedIndexes[grade].includes(listIndex));
-      usedIndexes[grade].push(listIndex);
+      // sorteio simples e livre
+      const listIndex = Math.floor(Math.random() * wordLists[grade].length);
 
       currentList = wordLists[grade][listIndex];
       wordIndex = 0;
@@ -190,6 +207,7 @@
       document.getElementById("testArea").classList.remove("hidden");
       document.getElementById("resultsTable").classList.add("hidden");
       document.getElementById("downloadBtn").classList.add("hidden");
+
       showWord();
       updateTimer();
     }
@@ -200,8 +218,8 @@
 
     function record(response) {
       if (response === "Leu") readCount++;
-
       wordIndex++;
+
       if (wordIndex < currentList.length) {
         showWord();
       } else {
@@ -212,6 +230,7 @@
     function updateTimer() {
       const elapsed = Math.floor((Date.now() - startTime) / 1000);
       document.getElementById("timerDisplay").textContent = `Tempo: ${elapsed}s`;
+
       if (wordIndex < currentList.length) {
         setTimeout(updateTimer, 1000);
       }
@@ -222,6 +241,7 @@
       const grade = document.getElementById('studentGrade').value;
       const elapsed = Math.floor((Date.now() - startTime) / 1000);
       const wpm = Math.round((readCount / elapsed) * 60);
+
       let nivel = "Iniciante";
       if (wpm >= 20) nivel = "Fluente";
       else if (wpm >= 10) nivel = "Intermediário";
@@ -234,12 +254,14 @@
         "Palavras/minuto": wpm,
         "Classificação": nivel
       };
+
       studentResults.push(newRow);
       updateTable();
 
       document.getElementById("testArea").classList.add("hidden");
       document.getElementById("resultsTable").classList.remove("hidden");
       document.getElementById("downloadBtn").classList.remove("hidden");
+
       document.getElementById("studentName").value = "";
       document.getElementById("studentGrade").value = "";
     }
@@ -247,8 +269,10 @@
     function updateTable() {
       const tbody = document.querySelector("#resultsTable tbody");
       tbody.innerHTML = "";
+
       studentResults.forEach(result => {
-        const row = `<tr>
+        const row = `
+        <tr>
           <td>${result.Aluno}</td>
           <td>${result.Ano}</td>
           <td>${result["Palavras lidas"]}</td>
@@ -256,6 +280,7 @@
           <td>${result["Palavras/minuto"]}</td>
           <td>${result["Classificação"]}</td>
         </tr>`;
+
         tbody.innerHTML += row;
       });
     }
@@ -267,9 +292,6 @@
       XLSX.writeFile(wb, "resultados_fluencia.xlsx");
     }
   </script>
+
 </body>
-</html>
-    
-  </body>
-  
 </html>
